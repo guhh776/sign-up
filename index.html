@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign Up | SkillSwap Academy</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#000;
+  --fg:#fff;
+  --muted:rgba(255,255,255,.72);
+  --muted2:rgba(255,255,255,.5);
+  --border:rgba(255,255,255,.16);
+  --border2:rgba(255,255,255,.28);
+  --card:rgba(255,255,255,.04);
+  --input:rgba(255,255,255,.08);
+  --input2:rgba(255,255,255,.12);
+  --shadow:0 10px 40px rgba(0,0,0,.55);
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;
+  background:var(--bg);
+  color:var(--fg);
+  overflow-x:hidden;
+  scroll-behavior:smooth;
+  min-height:100vh;
+}
+
+/* Layout */
+.signup-section{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4.5rem 1rem 3rem;
+  position:relative;
+  z-index:10;
+}
+
+.signup-container{
+  width:100%;
+  max-width:420px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:38px 34px;
+  backdrop-filter:blur(16px);
+  box-shadow:var(--shadow);
+}
+
+.signup-container h2{
+  text-align:center;
+  font-size:1.9rem;
+  font-weight:750;
+  letter-spacing:-.6px;
+  margin-bottom:.45rem;
+}
+
+.step-indicator{
+  text-align:center;
+  color:var(--muted2);
+  font-size:.92rem;
+  margin-bottom:1.8rem;
+}
+
+/* Form */
+.form-group{
+  margin-bottom:1.2rem;
+  position:relative;
+}
+
+.form-group input{
+  width:100%;
+  padding:14px 16px;
+  background:var(--input);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  color:var(--fg);
+  font-size:1rem;
+  transition:all .25s ease;
+}
+
+.form-group input:focus{
+  outline:none;
+  background:var(--input2);
+  border-color:var(--fg);
+  box-shadow:0 0 0 4px rgba(255,255,255,.12);
+}
+
+.form-group input::placeholder{color:var(--muted2)}
+
+.password-toggle{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  background:none;
+  border:none;
+  color:var(--fg);
+  cursor:pointer;
+  padding:4px;
+  opacity:.85;
+  transition:opacity .2s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.password-toggle:hover{opacity:.65}
+
+/* Messages - monochrome */
+.error-message,
+.success-message{
+  margin-top:.6rem;
+  padding:.75rem .9rem;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.04);
+  color:var(--fg);
+  font-size:.92rem;
+  text-align:center;
+  display:none;
+}
+.error-message.show,
+.success-message.show{display:block}
+
+/* Buttons */
+.btn-submit{
+  width:100%;
+  padding:14px;
+  background:var(--fg);
+  color:var(--bg);
+  border:none;
+  border-radius:12px;
+  font-size:1.06rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .2s ease, opacity .2s ease;
+  margin-top:10px;
+}
+.btn-submit:hover{transform:translateY(-2px); opacity:.95}
+.btn-submit:disabled{opacity:.6; cursor:not-allowed; transform:none}
+
+.btn-back{
+  width:100%;
+  padding:14px;
+  background:transparent;
+  color:var(--fg);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  font-size:1rem;
+  font-weight:650;
+  cursor:pointer;
+  transition:background .2s ease, transform .2s ease;
+  margin-top:10px;
+}
+.btn-back:hover{background:rgba(255,255,255,.07)}
+
+/* Steps */
+.step{display:none}
+.step.active{display:block}
+
+/* Verify */
+.verification-info{
+  background:rgba(255,255,255,.05);
+  padding:1rem;
+  border-radius:12px;
+  margin-bottom:1.4rem;
+  text-align:center;
+  font-size:.92rem;
+  line-height:1.65;
+  border:1px solid var(--border);
+}
+.verification-info strong{color:var(--fg)}
+
+.code-inputs{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  margin:1.4rem 0 1.1rem;
+}
+
+.code-input{
+  width:45px;
+  height:55px;
+  text-align:center;
+  font-size:22px;
+  font-weight:800;
+  background:var(--input);
+  border:2px solid var(--border2);
+  border-radius:12px;
+  color:var(--fg);
+  transition:all .2s ease;
+}
+
+.code-input:focus{
+  outline:none;
+  background:var(--input2);
+  border-color:var(--fg);
+  box-shadow:0 0 0 4px rgba(255,255,255,.12);
+}
+
+.code-inputs.success .code-input{
+  border-color:var(--fg);
+  background:rgba(255,255,255,.10);
+  animation:successPulse .55s ease;
+}
+.code-inputs.error .code-input{
+  border-color:var(--fg);
+  animation:shake .5s ease;
+}
+
+@keyframes successPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-8px)}
+  75%{transform:translateX(8px)}
+}
+
+.resend-section{
+  text-align:center;
+  margin-top:1.2rem;
+  font-size:.9rem;
+}
+.resend-timer{color:var(--muted2); margin-bottom:.5rem}
+
+.resend-btn{
+  background:none;
+  border:none;
+  color:var(--fg);
+  cursor:pointer;
+  text-decoration:underline;
+  font-size:.92rem;
+  padding:0;
+  opacity:.9;
+  transition:opacity .2s ease;
+}
+.resend-btn:hover{opacity:.65}
+.resend-btn:disabled{
+  color:rgba(255,255,255,.35);
+  cursor:not-allowed;
+  text-decoration:none;
+  opacity:1;
+}
+
+@media (max-width:480px){
+  .signup-container{padding:34px 18px}
+  .code-inputs{gap:6px}
+  .code-input{width:38px;height:48px;font-size:20px}
+}
+</style>
+</head>
+
+<body>
+<section class="signup-section">
+  <div class="signup-container">
+    <h2>Create Account</h2>
+    <div class="step-indicator" id="stepIndicator">Step 1 of 2</div>
+
+    <div class="step active" id="step1">
+      <form id="registrationForm">
+        <div class="form-group">
+          <input type="text" id="firstName" placeholder="First Name" required />
+        </div>
+        <div class="form-group">
+          <input type="text" id="lastName" placeholder="Last Name" required />
+        </div>
+        <div class="form-group">
+          <input type="text" id="phone" placeholder="Phone Number (+998901234567)" required />
+        </div>
+        <div class="form-group">
+          <input type="email" id="email" placeholder="Email Address" required />
+        </div>
+
+        <div class="form-group">
+          <input type="password" id="password" placeholder="Password (min 8 characters)" required minlength="8" />
+          <button type="button" class="password-toggle" id="togglePassword" aria-label="Toggle password visibility">
+            <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <input type="password" id="confirmPassword" placeholder="Confirm Password" required minlength="8" />
+          <button type="button" class="password-toggle" id="toggleConfirmPassword" aria-label="Toggle confirm password visibility">
+            <svg class="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg class="eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <button type="submit" class="btn-submit" id="nextBtn">Next →</button>
+      </form>
+      <!-- Login link intentionally removed -->
+    </div>
+
+    <div class="step" id="step2">
+      <div class="verification-info">
+        We've sent a 6-digit verification code to<br />
+        <strong id="displayEmail"></strong>
+      </div>
+
+      <div class="code-inputs" id="codeInputsContainer">
+        <input type="text" class="code-input" maxlength="1" id="code1" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" class="code-input" maxlength="1" id="code2" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" class="code-input" maxlength="1" id="code3" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" class="code-input" maxlength="1" id="code4" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" class="code-input" maxlength="1" id="code5" inputmode="numeric" pattern="[0-9]*" />
+        <input type="text" class="code-input" maxlength="1" id="code6" inputmode="numeric" pattern="[0-9]*" />
+      </div>
+
+      <div class="resend-section">
+        <div class="resend-timer" id="resendTimer">Resend code in <span id="countdown">60</span>s</div>
+        <button class="resend-btn" id="resendBtn" disabled>Resend Code</button>
+      </div>
+
+      <div class="error-message" id="verifyErrorMessage"></div>
+      <div class="success-message" id="verifySuccessMessage"></div>
+
+      <button class="btn-back" id="backBtn">← Back</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const API_URL = 'https://skill-swap-backend-production.up.railway.app/api';
+let formData = {};
+let countdownInterval;
+let isVerifying = false;
+
+const registrationForm = document.getElementById('registrationForm');
+const nextBtn = document.getElementById('nextBtn');
+const errorMessage = document.getElementById('errorMessage');
+
+registrationForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const firstName = document.getElementById('firstName').value.trim();
+  const lastName = document.getElementById('lastName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  errorMessage.classList.remove('show');
+
+  if (!firstName || !lastName || !phone || !email || !password) {
+    showError('Please fill in all fields');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showError('Passwords do not match');
+    return;
+  }
+
+  if (password.length < 8) {
+    showError('Password must be at least 8 characters');
+    return;
+  }
+
+  formData = { firstName, lastName, phone, email, password };
+
+  nextBtn.disabled = true;
+  nextBtn.textContent = 'Sending code...';
+
+  try {
+    const response = await fetch(`${API_URL}/auth/send-verification-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      document.getElementById('step1').classList.remove('active');
+      document.getElementById('step2').classList.add('active');
+      document.getElementById('stepIndicator').textContent = 'Step 2 of 2';
+      document.getElementById('displayEmail').textContent = email;
+
+      startCountdown();
+      document.getElementById('code1').focus();
+    } else {
+      showError(data.message || 'Failed to send verification code');
+    }
+  } catch (error) {
+    showError('Connection error. Please try again.');
+  } finally {
+    nextBtn.disabled = false;
+    nextBtn.textContent = 'Next →';
+  }
+});
+
+const codeInputs = document.querySelectorAll('.code-input');
+const codeContainer = document.getElementById('codeInputsContainer');
+
+codeInputs.forEach((input, index) => {
+  input.addEventListener('input', (e) => {
+    const value = e.target.value;
+
+    if (value.length === 1) {
+      if (index < codeInputs.length - 1) {
+        codeInputs[index + 1].focus();
+      }
+      checkAutoSubmit();
+    }
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !e.target.value && index > 0) {
+      codeInputs[index - 1].focus();
+    }
+  });
+
+  input.addEventListener('keypress', (e) => {
+    if (!/[0-9]/.test(e.key)) {
+      e.preventDefault();
+    }
+  });
+
+  input.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData('text').trim();
+    const digits = pastedData.replace(/\D/g, '').split('');
+
+    if (digits.length === 6) {
+      codeInputs.forEach((inp, idx) => {
+        inp.value = digits[idx] || '';
+      });
+      codeInputs[5].focus();
+      checkAutoSubmit();
+    }
+  });
+});
+
+async function checkAutoSubmit() {
+  const code = Array.from(codeInputs).map(input => input.value).join('');
+
+  if (code.length === 6 && !isVerifying) {
+    isVerifying = true;
+    await verifyCode(code);
+  }
+}
+
+async function verifyCode(code) {
+  const verifyErrorMessage = document.getElementById('verifyErrorMessage');
+  const verifySuccessMessage = document.getElementById('verifySuccessMessage');
+
+  verifyErrorMessage.classList.remove('show');
+  verifySuccessMessage.classList.remove('show');
+  codeContainer.classList.remove('success', 'error');
+
+  try {
+    const response = await fetch(`${API_URL}/auth/verify-and-register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: formData.email,
+        code: code,
+        password: formData.password,
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        phone: formData.phone
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      codeContainer.classList.add('success');
+      showVerifySuccess('✅ Registration successful! Redirecting...');
+
+      localStorage.setItem('userEmail', formData.email);
+      localStorage.setItem('userName', formData.firstName + ' ' + formData.lastName);
+      localStorage.setItem('userId', data.data.user.id);
+      localStorage.setItem('isLoggedIn', 'true');
+
+      if (data.data.token) {
+        localStorage.setItem('token', data.data.token);
+      }
+
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    } else {
+      codeContainer.classList.add('error');
+      showVerifyError(data.message || 'Invalid verification code');
+      setTimeout(() => {
+        codeContainer.classList.remove('error');
+        codeInputs.forEach(inp => inp.value = '');
+        codeInputs[0].focus();
+        isVerifying = false;
+      }, 500);
+    }
+  } catch (error) {
+    codeContainer.classList.add('error');
+    showVerifyError('Connection error. Please try again.');
+    setTimeout(() => {
+      codeContainer.classList.remove('error');
+      isVerifying = false;
+    }, 500);
+  }
+}
+
+document.getElementById('backBtn').addEventListener('click', () => {
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('stepIndicator').textContent = 'Step 1 of 2';
+  clearInterval(countdownInterval);
+  codeInputs.forEach(input => input.value = '');
+  codeContainer.classList.remove('success', 'error');
+  isVerifying = false;
+});
+
+const resendBtn = document.getElementById('resendBtn');
+
+resendBtn.addEventListener('click', async () => {
+  resendBtn.disabled = true;
+
+  try {
+    const response = await fetch(`${API_URL}/auth/resend-verification-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: formData.email })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      showVerifySuccess('✅ New code sent!');
+      setTimeout(() => document.getElementById('verifySuccessMessage').classList.remove('show'), 3000);
+      startCountdown();
+    } else {
+      showVerifyError(data.message || 'Failed to resend code');
+    }
+  } catch (error) {
+    showVerifyError('Connection error. Please try again.');
+  }
+});
+
+function startCountdown() {
+  let seconds = 60;
+  const countdownEl = document.getElementById('countdown');
+  const timerEl = document.getElementById('resendTimer');
+
+  resendBtn.disabled = true;
+  timerEl.style.display = 'block';
+
+  clearInterval(countdownInterval);
+
+  countdownInterval = setInterval(() => {
+    seconds--;
+    countdownEl.textContent = seconds;
+
+    if (seconds <= 0) {
+      clearInterval(countdownInterval);
+      timerEl.style.display = 'none';
+      resendBtn.disabled = false;
+    }
+  }, 1000);
+}
+
+function showError(msg) {
+  errorMessage.textContent = msg;
+  errorMessage.classList.add('show');
+  setTimeout(() => errorMessage.classList.remove('show'), 5000);
+}
+
+function showVerifyError(msg) {
+  const el = document.getElementById('verifyErrorMessage');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function showVerifySuccess(msg) {
+  const el = document.getElementById('verifySuccessMessage');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function setupPasswordToggle(toggleId, inputId) {
+  const toggle = document.getElementById(toggleId);
+  const input = document.getElementById(inputId);
+  const eyeOpen = toggle.querySelector('.eye-open');
+  const eyeClosed = toggle.querySelector('.eye-closed');
+
+  toggle.addEventListener('click', () => {
+    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+    input.setAttribute('type', type);
+
+    if (type === 'password') {
+      eyeOpen.style.display = 'block';
+      eyeClosed.style.display = 'none';
+    } else {
+      eyeOpen.style.display = 'none';
+      eyeClosed.style.display = 'block';
+    }
+  });
+}
+
+setupPasswordToggle('togglePassword', 'password');
+setupPasswordToggle('toggleConfirmPassword', 'confirmPassword');
+</script>
+</body>
+</html>
